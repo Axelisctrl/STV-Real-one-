@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STV — Source-to-Transaction Verification</title><meta name="description" content="Compare transactions with their source agreements and prepare evidence-based verification reports.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iOCIgZmlsbD0iIzBkMjM0MCIvPjxwYXRoIGQ9Ik0xMiAxNGgxNnYxMGg4djEwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNmEzYTAiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTQiIHI9IjQiIGZpbGw9IiNjOWEyNGEiLz48cGF0aCBkPSJNMzAgMzNsNSA1IDgtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiLz48L3N2Zz4K"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet"><style>:root{--navy:#0d2340;--teal:#0b7a78;--gold:#c9a24a;--line:#d8e0e8;--mist:#f3f7f9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;color:var(--navy);background:#fff}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.2}h1{font-size:clamp(2.3rem,6vw,4rem);margin:0 0 1rem}h2{font-size:1.9rem;border-bottom:2px solid var(--gold);padding-bottom:.4rem}
+header{background:var(--navy);padding:.7rem 5%;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none}.brand{display:flex;gap:.6rem;align-items:center;font-weight:700}nav{display:flex;flex-wrap:wrap;gap:1.1rem}
+section{padding:3rem 5%;max-width:1200px;margin:auto;scroll-margin-top:1rem}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:center}
+.slip{border:1px solid var(--line);border-top:5px solid var(--navy);padding:1.2rem}.slip p{margin:0;padding:.6rem 0 .6rem 1rem;border-left:3px solid var(--teal)}
+.btn,button{font:inherit;font-weight:600;background:var(--teal);color:#fff;border:1px solid var(--teal);border-radius:5px;padding:.6rem 1.2rem;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt{background:#fff;color:var(--navy);border-color:var(--navy)}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}
+.cols>div{border-top:3px solid var(--teal);background:var(--mist);padding:0 1.1rem}
+fieldset{border:1px solid var(--line);border-radius:6px;display:grid;grid-template-columns:1fr 1fr;gap:.8rem;align-content:start;min-width:0}legend{font-weight:700}
+label{font-size:.85rem;font-weight:600;display:flex;flex-direction:column}.wide{grid-column:1/-1}
+input,select,textarea{font:inherit;width:100%;padding:.45rem;border:1px solid #9aabbd;border-radius:4px;background:#fff;color:var(--navy)}[aria-invalid]{border:2px solid #a1252b}
+#errors{color:#a1252b;font-weight:600}
+#stamp{display:inline-block;border:3px double #7a5b10;color:#7a5b10;padding:.3rem 1rem;font-weight:700}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.6rem;margin:1rem 0}#stats div{border:1px solid var(--line);padding:.6rem}#stats b{display:block;font-size:1.8rem}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:720px;font-size:.9rem}th,td{border-bottom:1px solid var(--line);padding:.55rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}thead th{background:var(--navy);color:#fff}
+.tag{font-size:.75rem;font-weight:700;padding:.15rem .4rem;border-radius:3px;background:#e8ecf0;white-space:nowrap}.MATCH{background:#d5f0e3}.MISMATCH{background:#f8d7d9}.MISSING,.AMBIGUOUS{background:#fbecc4}
+footer{background:var(--navy);color:#fff;padding:1.5rem 5%}
+@media(max-width:700px){.hero,fieldset{grid-template-columns:1fr}}
+@media print{header,footer,section:not(#results),.bar{display:none!important}section{padding:0}table{min-width:0;font-size:8pt}}
+[hidden]{display:none!important}
+#test,#results{border:1px solid var(--line);border-radius:8px;margin-bottom:1.5rem}
+#stepper{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:.3rem}#stepper li{flex:1 1 180px}#stepper button{width:100%;background:var(--mist);color:var(--navy);border:0;border-bottom:4px solid var(--line);border-radius:0;text-align:left}#stepper [aria-current]{border-color:var(--teal);background:#e0f0f0}
+#trail{padding-left:1.3rem;border-left:3px solid var(--teal);list-style-position:inside}#trail li{padding:.35rem 0}
+.finding{display:grid;grid-template-columns:2fr 1fr 2fr;gap:1rem;align-items:center;border-bottom:1px solid var(--line);padding:.4rem 0}
+@media(max-width:700px){.finding{grid-template-columns:1fr}#test,#results{padding:1.5rem 4%}}
+/* Professional theme */
+body{background:var(--mist)}
+header{position:sticky;top:0;z-index:5;border-bottom:3px solid var(--gold);padding:.8rem max(5%,calc(50% - 560px))}
+.brand{font:600 1.4rem "Source Serif 4",Georgia,serif}nav{font-size:.9rem}nav a:hover{color:#8fe0dd}
+section{scroll-margin-top:5rem}
+h2{border:0;padding:0;margin-top:0}h2::after{content:"";display:block;width:3rem;height:3px;background:var(--gold);margin-top:.5rem}
+.hero{max-width:none;background:var(--navy);color:#fff;padding:5rem max(5%,calc(50% - 560px))}
+.hero h1{font-size:clamp(2.3rem,5vw,3.6rem)}.hero>div>p{font-size:1.15rem;color:#cbd8e8;max-width:34rem}
+.slip{background:#fff;color:var(--navy);border:0;border-top:5px solid var(--gold);border-radius:6px;box-shadow:0 20px 45px #0006;font-variant-numeric:tabular-nums}.slip p{padding:.9rem 0 .9rem 1rem}
+#about,#how,#uses,#docs,#contact{padding-top:2.5rem;padding-bottom:1.5rem}
+.cols>div{background:#fff;border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:6px}
+#test,#results{background:#fff;padding:2rem;max-width:1100px;width:92%;box-shadow:0 8px 30px #0d234014}
+fieldset{border:0;padding:0;gap:1rem}legend{font:600 1.3rem "Source Serif 4",Georgia,serif;margin-bottom:.8rem}
+input,select,textarea{margin-top:.25rem;border-color:#c3cfdb;border-radius:6px;padding:.6rem;font-weight:400}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #16a3a066;outline-offset:1px}
+.bar{margin:1.4rem 0}button:hover,.btn:hover{filter:brightness(1.1)}
+#assessment{font-size:1.6rem}#stats div{border-radius:6px;background:var(--mist)}
+footer{text-align:center;margin-top:2rem}
+@media(max-width:700px){header{position:static}.hero{padding-top:2.5rem;padding-bottom:2.5rem}#test,#results{padding:1.2rem;width:94%}}
+@media print{body{background:#fff}#results{box-shadow:none;width:100%;border:0}}
+.hero>.slip p{color:var(--navy);font-size:1rem}
+</style></head><body>
+<header><a class="brand" href="#home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iOCIgZmlsbD0iIzBkMjM0MCIvPjxwYXRoIGQ9Ik0xMiAxNGgxNnYxMGg4djEwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNmEzYTAiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTQiIHI9IjQiIGZpbGw9IiNjOWEyNGEiLz48cGF0aCBkPSJNMzAgMzNsNSA1IDgtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiLz48L3N2Zz4K" alt="" width="36" height="36">STV</a><nav><a href="#about">About</a><a href="#how">How it works</a><a href="#test">Test STV</a><a href="#developers">Developers</a><a href="#docs">Documentation</a><a href="#limits">Limitations</a><a href="#contact">Contact</a></nav></header>
+<main>
+<section id="home" class="hero"><div><h1>Every transaction has a source.</h1><p>STV helps compare financial transactions with their original agreements, identify discrepancies and prepare evidence-based verification reports.</p><a class="btn" href="#test">Try STV</a></div>
+<div class="slip" aria-label="Illustration of a source trace"><p><b>Agreement, clause 4.1</b><br>USD 12,500.00 excluding VAT</p><p><b>Invoice INV-3072</b><br>USD 13,875.00 including 1,375.00 tax</p><p><b>Traced</b><br>Net amount 12,500.00 agrees. A person still reviews it.</p></div></section>
+<section id="about"><h2>About STV</h2><p>Source-to-Transaction Verification checks a recorded transaction against the agreement it came from.</p><p>It was developed because an invoice can look correct by itself and still differ from what was agreed: a changed price, a different legal entity, another currency or a tax-basis mix-up.</p></section>
+<section id="features"><h2>Main features</h2><div class="cols"><div><h3>Field comparison</h3><p>References, parties, amounts, currencies and dates, side by side.</p></div><div><h3>Honest statuses</h3><p>Separates a mismatch from missing, unclear, non-comparable and untested items.</p></div><div><h3>Reviewable reports</h3><p>Explanations and next steps, printable or downloadable as JSON.</p></div></div></section>
+<section id="how"><h2>How STV works</h2><ol><li>Enter the agreement terms and the clause that supports them.</li><li>Enter the transaction and invoice details.</li><li>STV validates the input and compares the two, converting between net and gross only when the tax amount is given.</li><li>Read the report and investigate flagged items. A qualified person makes the decision.</li></ol></section>
+<section id="test"><h2>Test STV</h2><p>Use fictional data only. Checks run in your browser, and your entries are not sent or saved by this site.</p>
+<div class="bar"><button type="button" class="alt" data-sample="match">Load matching sample</button><button type="button" class="alt" data-sample="wrong">Load wrong amount</button><button type="button" class="alt" data-sample="unclear">Load incomplete sample</button></div>
+<ol id="stepper"><li><button type="button" data-go="0">1. Source agreement</button></li><li><button type="button" data-go="1">2. Transaction</button></li><li><button type="button" data-go="2">3. Confirm and run</button></li></ol><form id="form" novalidate><div class="step"><p>Take these values from the signed agreement, and quote the clause that supports the amount.</p><fieldset id="aFields"><legend>Agreement</legend></fieldset></div><div class="step"><p>Take these values from the invoice or ledger entry, not from the agreement.</p><fieldset id="tFields"><legend>Transaction</legend></fieldset></div><div class="step"><p>Confirm the key values against your documents before running. Blank values will be reported as missing.</p><div class="scroll"><table><thead><tr><th>Item</th><th>Agreement</th><th>Transaction</th></tr></thead><tbody id="preview"></tbody></table></div></div><div id="errors" role="alert"></div><div class="bar"><button type="button" class="alt" id="back">Back</button><button type="button" id="next">Continue</button><button id="run">Run STV Verification</button></div></form><noscript>JavaScript is required to run verification.</noscript></section>
+<section id="results" hidden><h2>Verification report</h2><h3 id="assessment" aria-live="polite"></h3><p id="stamp"></p><div id="stats"></div><h3>Verification process</h3><ol id="trail"></ol><h3>Field comparison</h3><div class="scroll"><table><thead><tr><th>Field</th><th>Source value</th><th>Transaction value</th><th>Result</th><th>Evidence and explanation</th></tr></thead><tbody id="rows"></tbody></table></div><h3>Investigation and follow-up</h3><p>Record what you did about each finding. This does not change the engine result or approve anything. Notes are included in the JSON and printout.</p><div id="steps"></div><p id="meta"></p><div class="bar"><button id="download">Download JSON</button><button id="print">Print report</button><button id="again" class="alt">Start another test</button></div></section>
+<section id="uses"><h2>Accounting use cases</h2><ul><li>Accounts payable review before a person decides on payment.</li><li>Sales invoice checks against signed quotations or contracts.</li><li>Audit preparation and supplier dispute investigation.</li></ul></section>
+<section id="developers"><h2>For developers</h2><p>STV is designed to be integrated into compatible AI agents and accounting software. This demonstration engine is one JavaScript file with no dependencies. Integrations need their own adapter; none are included.</p><div class="scroll"><pre><code>const { verify } = require('./stv-engine.js');
+const { errors, report } = verify(agreement, transaction);</code></pre></div></section>
+<section id="docs"><h2>Documentation</h2><p><b>MATCH</b> agrees. <b>MISMATCH</b> conflicts. <b>MISSING</b> was not supplied. <b>AMBIGUOUS</b> needs judgement. <b>NOT_COMPARABLE</b> lacks a common basis. <b>NOT_TESTED</b> is outside the automated checks.</p><p>Amounts use a point for decimals and optional commas for thousands. An amount below the agreement is ambiguous because it may be a partial billing; an amount above it is a mismatch.</p></section>
+<section id="limits"><h2>Limitations and disclaimers</h2><ul><li>No PDF or document reading. You type the values.</li><li>No check of authenticity, signatures, tax rates, expiry, amendments, duplicate invoices or cumulative billing.</li><li>No currency conversion, and free-text meaning is not compared.</li><li>Not accounting, tax or legal advice. STV never approves or authorizes a transaction.</li></ul></section>
+<section id="contact"><h2>Contact</h2><p>Contact details coming soon: [your email address]</p></section>
+</main><footer>STV demonstration. Every report requires human review.</footer>
+<script>/* STV demonstration engine: deterministic, rule-based. Runs in browser and Node. */
+(function(root){
+const blank=v=>!String(v??'').trim();
+const AMT=/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,3})?$/;
+const num=v=>Math.round(Number(String(v).trim().replace(/,/g,''))*1000);
+const fmt=n=>(n/1000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3});
+const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/&/g,' and ').replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim()
+ .replace(/\blimited\b/g,'ltd').replace(/\bincorporated\b/g,'inc').replace(/\bcorporation\b/g,'corp').replace(/\bcompany\b/g,'co');
+const bare=s=>norm(s).replace(/( (ltd|inc|corp|co|llc|sal|sarl|plc|gmbh))+$/,'');
+
+function validate(a,t){
+ const e=[];
+ [['a','amount',a.amount,'Agreement amount'],['t','amount',t.amount,'Transaction amount'],['t','tax',t.tax,'Tax amount']].forEach(([s,k,v,l])=>{
+  if(!blank(v)&&!AMT.test(String(v).trim()))e.push({field:s+'_'+k,message:l+': enter a positive number such as 12,500.00.'});});
+ for(const [s,o,l] of [['a',a,'Agreement'],['t',t,'Transaction']])
+  if(Object.values(o).every(blank))e.push({field:s+'_ref',message:l+' information is empty.'});
+ return e;
+}
+
+function verify(a,t){
+ const errors=validate(a,t); if(errors.length)return{errors};
+ const checks=[];
+ const add=(field,source,value,status,why,next)=>checks.push({field,source:source||'',transaction:value||'',status,explanation:why,nextStep:next||''});
+ const gap=(f,s,v)=>{if(blank(s)||blank(v)){add(f,s,v,'MISSING',`${f} is missing from ${blank(s)&&blank(v)?'both records':blank(s)?'the agreement':'the transaction'}.`,`Obtain the ${f.toLowerCase()} from the original document.`);return true}return false};
+
+ if(!gap('Agreement reference',a.ref,t.agreementRef)){const ok=norm(a.ref)===norm(t.agreementRef);
+  add('Agreement reference',a.ref,t.agreementRef,ok?'MATCH':'MISMATCH',ok?'The transaction cites this agreement.':'The transaction cites a different agreement.',ok?'':'Confirm which agreement governs this transaction.');}
+ for(const [f,k] of [['Company name','company'],['Supplier name','supplier']]){
+  const s=a[k],v=t[k]; if(gap(f,s,v))continue;
+  if(norm(s)&&norm(s)===norm(v))add(f,s,v,'MATCH','Names agree after ignoring case, punctuation and common abbreviations.');
+  else if(bare(s)&&bare(s)===bare(v))add(f,s,v,'AMBIGUOUS','Names differ only in legal suffix.','Check the registered legal names.');
+  else add(f,s,v,'MISMATCH','The names differ.','Confirm the legal identity of the party before proceeding.');}
+
+ const curOK=!blank(a.currency)&&a.currency===t.currency;
+ if(!gap('Currency',a.currency,t.currency))add('Currency',a.currency,t.currency,curOK?'MATCH':'MISMATCH',curOK?'Same currency.':'Currencies differ. No conversion is performed.',curOK?'':'Check for an agreed currency clause and exchange rate.');
+
+ const type=t.type;
+ if(!gap('Amount',a.amount,t.amount)){
+  const s=num(a.amount); let v=num(t.amount),note='';
+  const want={exclusive:'net',inclusive:'gross'}[a.taxTreatment];
+  let stop='';
+  if(!curOK)stop='Currencies are different or missing.';
+  else if(type==='credit_note')stop='A credit note cannot be compared directly with the agreed amount.';
+  else if(!want&&a.taxTreatment!=='exempt')stop='The agreement does not state whether its amount includes tax.';
+  else if(a.taxTreatment==='exempt'){if(!blank(t.tax)&&num(t.tax)>0)stop='The agreement is tax exempt but the transaction shows tax.';}
+  else if(!t.basis)stop='The transaction does not state whether its amount includes tax.';
+  else if(t.basis!==want){
+   if(blank(t.tax))stop='Tax amount is needed to convert the transaction to the agreement basis.';
+   else{v+=(want==='gross'?1:-1)*num(t.tax);note=` Converted to ${want}: ${fmt(v)}.`;}}
+  if(stop)add('Amount',a.amount,t.amount,'NOT_COMPARABLE',stop,'Establish a common currency and tax basis, then run again.');
+  else if(v===s)add('Amount',a.amount,t.amount,'MATCH','Amounts agree.'+note);
+  else if(v<s)add('Amount',a.amount,t.amount,'AMBIGUOUS',`Lower than agreed by ${fmt(s-v)}. It may be an instalment or partial delivery.`+note,'Check milestones, delivery records and earlier invoices.');
+  else add('Amount',a.amount,t.amount,'MISMATCH',`Exceeds the agreement by ${fmt(v-s)}.`+note,'Hold for review. Look for an approved variation or amendment.');
+ }
+
+ const tl={exclusive:'Tax exclusive',inclusive:'Tax inclusive',exempt:'Tax exempt'}[a.taxTreatment];
+ const basis={net:'Net (excl. tax)',gross:'Gross (incl. tax)'}[t.basis];
+ if(!tl)add('Tax information',a.taxTreatment,t.tax,'MISSING','The agreement does not state a tax treatment.','Locate the tax clause.');
+ else if(a.taxTreatment==='exempt'){const x=!blank(t.tax)&&num(t.tax)>0;add('Tax information',tl,t.tax||'none',x?'MISMATCH':'MATCH',x?'Tax charged on an exempt agreement.':'No tax charged.',x?'Verify the exemption with a tax adviser.':'');}
+ else if(blank(t.tax)||!basis)add('Tax information',tl,[basis,t.tax].filter(Boolean).join(', '),'MISSING','Tax amount or amount basis is missing.','Check the tax lines on the invoice.');
+ else add('Tax information',tl,basis+', tax '+t.tax,'NOT_TESTED','Basis and tax amount are present. The tax rate and calculation are not checked.','Verify the tax rate and calculation.');
+
+ if(!gap('Effective date',a.date,t.date)){const early=t.date<a.date;
+  add('Effective date',a.date,t.date,early?'MISMATCH':'MATCH',early?'Transaction is dated before the agreement takes effect.':'Transaction is on or after the effective date. Expiry is not checked.',early?'Confirm the dates and whether another agreement applies.':'');}
+ for(const [f,k] of [['Transaction reference','ref'],['Invoice reference','invoice']])
+  if(blank(t[k]))add(f,'',t[k],'MISSING',f+' is missing.','Record the '+f.toLowerCase()+'.');
+
+ if(blank(a.evidence))add('Source evidence','','','MISSING','No clause or evidence was supplied.','Attach the signed contractual clause.');
+ else{const found=!blank(a.amount)&&(a.evidence.match(/\d[\d,]*(\.\d+)?/g)||[]).some(x=>num(x)===num(a.amount));
+  add('Source evidence',a.evidence,'',found?'MATCH':'AMBIGUOUS',found?'The agreement amount appears in the supplied clause. Its authenticity is not checked.':'The agreement amount was not found in the supplied clause.',found?'':'Compare the entered amount with the signed document.');}
+ add('Payment terms',a.terms,'','NOT_TESTED','No payment or due date is collected.','Check payment timing manually.');
+ add('Description',a.description,t.description,'NOT_TESTED','Meaning of free text is not compared.','Read both descriptions and confirm the goods or services.');
+
+ const c=s=>checks.filter(x=>x.status===s).length;
+ const summary={fieldsChecked:checks.length-c('NOT_TESTED'),matches:c('MATCH'),discrepancies:c('MISMATCH'),missing:c('MISSING'),ambiguous:c('AMBIGUOUS'),notComparable:c('NOT_COMPARABLE'),notTested:c('NOT_TESTED')};
+ const assessment=summary.discrepancies?'Discrepancies found':summary.missing+summary.ambiguous+summary.notComparable?'Incomplete or unclear':'No discrepancies in the fields tested';
+ return{errors:[],report:{engine:'STV demonstration engine 0.1',generatedAt:new Date().toISOString(),review:'REQUIRES HUMAN REVIEW',assessment,summary,checks,agreement:a,transaction:t}};
+}
+const api={verify,validate};
+if(typeof module!=='undefined')module.exports=api;else root.STV=api;
+})(this);
+</script><script>const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const CUR=['','USD','EUR','GBP','LBP','AED','SAR','KWD'];
+const F={a:[['ref','Agreement reference'],['company','Company name'],['supplier','Supplier name'],['amount','Agreement amount'],['currency','Currency',CUR],['taxTreatment','Tax treatment',['','exclusive','inclusive','exempt']],['terms','Payment terms'],['date','Effective date','date'],['description','Agreement description','area'],['evidence','Source evidence or clause','area']],
+t:[['ref','Transaction reference'],['invoice','Invoice reference'],['agreementRef','Agreement reference cited'],['company','Company name'],['supplier','Supplier name'],['amount','Transaction amount'],['currency','Currency',CUR],['basis','Amount basis',['','net','gross']],['tax','Tax amount'],['date','Transaction date','date'],['type','Transaction type',['invoice','payment','credit_note']],['description','Transaction description','area']]};
+for(const p in F)$('#'+p+'Fields').innerHTML=F[p].map(([k,l,t])=>{const id=p+'_'+k;
+ const c=Array.isArray(t)?`<select id="${id}">${t.map(o=>`<option value="${o}">${o?o.replace('_',' '):'Not stated'}</option>`).join('')}</select>`:t==='area'?`<textarea id="${id}" rows="3"></textarea>`:`<input id="${id}" type="${t||'text'}" autocomplete="off">`;
+ return `<label${t==='area'?' class="wide"':''}>${l}${c}</label>`}).join('');
+const A={ref:'AGR-2026-014',company:'Cedar Trading SAL',supplier:'Northline Office Supplies Ltd',amount:'12,500.00',currency:'USD',taxTreatment:'exclusive',terms:'Net 30 days',date:'2026-03-01',description:'Supply of office furniture',evidence:'Clause 4.1: The total price is USD 12,500.00 excluding VAT, payable within 30 days.'};
+const T={ref:'TXN-8841',invoice:'INV-3072',agreementRef:'AGR-2026-014',company:'Cedar Trading SAL',supplier:'Northline Office Supplies Limited',amount:'13,875.00',currency:'USD',basis:'gross',tax:'1,375.00',date:'2026-04-12',type:'invoice',description:'Office furniture delivery'};
+const SAMPLES={match:[A,T],wrong:[A,{...T,amount:'15,096.00',tax:'1,496.00'}],unclear:[{...A,taxTreatment:''},{...T,invoice:'',supplier:'Northline Office Supplies',tax:''}]};
+let report=null;
+const clear=()=>{report=null;$('#results').hidden=true;$('#errors').innerHTML='';document.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'))};
+function load(n){clear();go(0);['a','t'].forEach((p,i)=>F[p].forEach(([k])=>$('#'+p+'_'+k).value=SAMPLES[n][i][k]??''))}
+document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>load(b.dataset.sample));
+const read=p=>Object.fromEntries(F[p].map(([k])=>[k,$('#'+p+'_'+k).value.trim()]));
+let step=0;
+function go(n){step=n;
+ document.querySelectorAll('.step').forEach((e,i)=>e.hidden=i!==n);
+ document.querySelectorAll('[data-go]').forEach((e,i)=>i===n?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
+ $('#back').hidden=n===0;$('#next').hidden=n===2;$('#run').hidden=n!==2;
+ if(n===2){const a=read('a'),t=read('t');$('#preview').innerHTML=[['Agreement reference','ref','agreementRef'],['Company','company'],['Supplier','supplier'],['Amount','amount'],['Currency','currency'],['Tax treatment / basis','taxTreatment','basis'],['Date','date']].map(([l,k,j])=>`<tr><th scope="row">${l}</th><td>${esc(a[k]||'Not stated')}</td><td>${esc(t[j||k]||'Not stated')}</td></tr>`).join('')}}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('#back').onclick=()=>go(step-1);$('#next').onclick=()=>go(step+1);
+function trail(r){const pick=(...f)=>r.checks.filter(c=>f.includes(c.field));
+ return [['Validate input',null],['Check agreement reference',pick('Agreement reference')],['Compare company and supplier',pick('Company name','Supplier name')],['Compare amounts and currencies',pick('Amount','Currency')],['Check tax and amount basis',pick('Tax information')],['Identify missing information',r.checks.filter(c=>c.status==='MISSING')],['Detect discrepancies',r.checks.filter(c=>c.status==='MISMATCH')],['Generate report',null]].map(([l,c],i)=>{
+  let d='Completed';if(i===5||i===6)d=c.length?c.map(x=>x.field).join(', '):'None found';else if(c)d=c.map(x=>x.field+': '+x.status).join('; ')||'Not reached';
+  return `<li><b>${l}</b><br>${esc(d)}</li>`}).join('')}
+$('#form').addEventListener('input',clear);
+$('#form').onsubmit=e=>{e.preventDefault();clear();
+ if(step<2){go(step+1);return}
+ const r=STV.verify(read('a'),read('t'));
+ if(r.errors.length){$('#errors').innerHTML=r.errors.map(x=>`<p>${esc(x.message)}</p>`).join('');r.errors.forEach(x=>$('#'+x.field).setAttribute('aria-invalid','true'));go(r.errors[0].field[0]==='a'?0:1);$('#'+r.errors[0].field).focus();return}
+ report=r.report;const s=report.summary;
+ $('#assessment').textContent=report.assessment;
+ $('#stamp').textContent=report.review;
+ $('#stats').innerHTML=[['Fields checked',s.fieldsChecked],['Matching',s.matches],['Discrepancies',s.discrepancies],['Missing',s.missing],['Ambiguous',s.ambiguous],['Not comparable',s.notComparable],['Not tested',s.notTested]].map(([l,n])=>`<div><b>${n}</b>${l}</div>`).join('');
+ $('#rows').innerHTML=report.checks.map(c=>`<tr><th scope="row">${esc(c.field)}</th><td>${esc(c.source||'—')}</td><td>${esc(c.transaction||'—')}</td><td><span class="tag ${c.status}">${c.status}</span></td><td>${esc(c.explanation)}</td></tr>`).join('');
+ $('#trail').innerHTML=trail(report);
+ report.followUp=report.checks.filter(c=>c.nextStep).map(c=>({field:c.field,result:c.status,recommendedStep:c.nextStep,followUp:'Open',note:''}));
+ $('#steps').innerHTML=report.followUp.map((f,i)=>`<div class="finding"><p><b>${esc(f.field)}</b> <span class="tag ${f.result}">${f.result}</span><br>${esc(f.recommendedStep)}</p><label>Follow-up<select data-i="${i}" data-k="followUp"><option>Open</option><option>Evidence requested</option><option>Explanation recorded</option></select></label><label>Reviewer note<input data-i="${i}" data-k="note"></label></div>`).join('')||'<p>No follow-up items. Human review is still required.</p>';
+ $('#meta').textContent=`${report.engine}. Generated ${report.generatedAt}. This report does not approve or authorize any transaction.`;
+ $('#results').hidden=false;$('#results').scrollIntoView();};
+$('#steps').oninput=e=>{report.followUp[e.target.dataset.i][e.target.dataset.k]=e.target.value};
+$('#download').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='stv-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('#print').onclick=()=>window.print();
+$('#again').onclick=()=>{$('#form').reset();clear();go(0);$('#test').scrollIntoView()};
+load('match');
+</script></body></html>
